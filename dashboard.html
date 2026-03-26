@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitPulse — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f; --surface: #12121a; --card: #1a1a26; --border: #2a2a3e;
+    --lime: #c8f135; --cyan: #35f1d4; --orange: #ff6b35; --purple: #a855f7;
+    --text: #f0f0f5; --muted: #6b6b85;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(200,241,53,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(200,241,53,0.03) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(10,10,15,0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: var(--font-display); font-size: 28px; letter-spacing: 2px; color: var(--lime); }
+  .nav-links { display: flex; gap: 8px; list-style: none; }
+  .nav-links a { display: block; padding: 8px 16px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 8px; transition: all 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--card); }
+  .nav-links a.active { color: var(--lime); background: rgba(200,241,53,0.08); }
+  .nav-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--lime), var(--cyan)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #000; cursor: pointer; }
+
+  main { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .page-header { margin-bottom: 40px; }
+  .page-header h1 { font-family: var(--font-display); font-size: clamp(40px, 5vw, 64px); letter-spacing: 2px; }
+  .page-header h1 span { color: var(--lime); }
+  .page-header p { color: var(--muted); margin-top: 8px; font-size: 15px; }
+
+  /* Week selector */
+  .week-selector {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 32px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 20px; width: fit-content;
+  }
+  .week-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; padding: 4px; transition: color 0.2s; }
+  .week-btn:hover { color: var(--lime); }
+  .week-label { font-family: var(--font-display); font-size: 20px; letter-spacing: 1px; color: var(--text); min-width: 180px; text-align: center; }
+
+  /* Summary cards */
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px;
+  }
+  .summary-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px 24px; position: relative; overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  .summary-card:nth-child(1) { animation-delay: 0.05s; }
+  .summary-card:nth-child(2) { animation-delay: 0.10s; }
+  .summary-card:nth-child(3) { animation-delay: 0.15s; }
+  .summary-card:nth-child(4) { animation-delay: 0.20s; }
+  .summary-card .accent-line {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 16px 16px 0 0;
+  }
+  .summary-card .s-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .summary-card .s-value { font-family: var(--font-display); font-size: 40px; line-height: 1; margin-bottom: 4px; }
+  .summary-card .s-delta { font-size: 12px; }
+  .summary-card .s-delta.up { color: var(--lime); }
+  .summary-card .s-delta.down { color: var(--orange); }
+
+  /* Chart cards */
+  .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .chart-card:nth-child(1) { animation-delay: 0.2s; }
+  .chart-card:nth-child(2) { animation-delay: 0.25s; }
+
+  .chart-card h3 { font-family: var(--font-display); font-size: 22px; letter-spacing: 1.5px; margin-bottom: 4px; }
+  .chart-card p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+  .chart-legend { display: flex; gap: 20px; margin-bottom: 20px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Bar chart */
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding-bottom: 36px; position: relative; }
+  .bar-chart::after {
+    content: ''; position: absolute; bottom: 36px; left: 0; right: 0; height: 1px;
+    background: var(--border);
+  }
+  .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bars { display: flex; gap: 4px; align-items: flex-end; width: 100%; }
+  .bar {
+    flex: 1; border-radius: 4px 4px 0 0;
+    transition: height 1s ease, opacity 0.2s;
+    cursor: pointer; position: relative;
+  }
+  .bar:hover { opacity: 0.85; }
+  .bar-tooltip {
+    position: absolute; bottom: 105%; left: 50%; transform: translateX(-50%);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: 11px; white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity 0.15s; z-index: 10;
+  }
+  .bar:hover .bar-tooltip { opacity: 1; }
+  .bar-day { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 6px; }
+
+  /* Donut chart */
+  .donut-chart { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .donut-wrap { position: relative; width: 160px; height: 160px; }
+  .donut-wrap svg { transform: rotate(-90deg); }
+  .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .donut-center .dc-val { font-family: var(--font-display); font-size: 32px; color: var(--text); line-height: 1; }
+  .donut-center .dc-lbl { font-size: 11px; color: var(--muted); }
+  .donut-legend { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .dl-item { display: flex; align-items: center; justify-content: space-between; }
+  .dl-left { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .dl-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .dl-val { font-weight: 600; font-size: 13px; }
+
+  /* Bottom charts row */
+  .chart-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+  /* Line chart */
+  .line-chart-wrap { position: relative; height: 140px; }
+  canvas.line-chart { width: 100%; height: 100%; }
+
+  /* Streak */
+  .streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .streak-day {
+    aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; cursor: default;
+    transition: transform 0.15s;
+  }
+  .streak-day:hover { transform: scale(1.1); }
+  .streak-day.done { background: var(--lime); color: #000; }
+  .streak-day.partial { background: rgba(200,241,53,0.35); color: var(--lime); }
+  .streak-day.missed { background: var(--border); color: var(--muted); }
+  .streak-day.today { background: var(--cyan); color: #000; }
+  .streak-labels { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; }
+  .streak-labels span { text-align: center; font-size: 10px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 900px) {
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+    .chart-row-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    nav { padding: 12px 16px; }
+    .nav-links { display: none; }
+    main { padding: 24px 16px 60px; }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">FitPulse</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Today</a></li>
+    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+    <li><a href="profile.html">Profile</a></li>
+    <li><a href="history.html">History</a></li>
+  </ul>
+  <div class="nav-avatar">JD</div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Weekly <span>Dashboard</span></h1>
+    <p>Your progress at a glance — track trends and hit your targets.</p>
+  </div>
+
+  <div class="week-selector">
+    <button class="week-btn" onclick="changeWeek(-1)">&#8592;</button>
+    <div class="week-label" id="weekLabel">Mar 19 – Mar 25</div>
+    <button class="week-btn" onclick="changeWeek(1)">&#8594;</button>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="accent-line" style="background:var(--lime)"></div>
+      <div class="s-label">Total Steps</div>
+      <div class="s-value" style="color:var(--lime)">48,320</div>
+      <div class="s-delta up">↑ 12% vs last week</div>
+    </div>
+    <div class="summary-card">
+      <div class="accent-line" style="background:var(--cyan)"></div>
+      <div class="s-label">Calories Burned</div>
+      <div class="s-value" style="color:var(--cyan)">9,840</div>
+      <div class="s-delta up">↑ 8% vs last week</div>
+    </div>
+    <div class="summary-card">
+      <div class="accent-line" style="background:var(--orange)"></div>
+      <div class="s-label">Active Minutes</div>
+      <div class="s-value" style="color:var(--orange)">312</div>
+      <div class="s-delta down">↓ 3% vs last week</div>
+    </div>
+    <div class="summary-card">
+      <div class="accent-line" style="background:var(--purple)"></div>
+      <div class="s-label">Workouts</div>
+      <div class="s-value" style="color:var(--purple)">9</div>
+      <div class="s-delta up">↑ 2 vs last week</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Daily Activity</h3>
+      <p>Steps and calories across the week</p>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--lime)"></div> Steps</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div> Calories</div>
+      </div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+
+    <div class="chart-card">
+      <h3>Workout Split</h3>
+      <p>By activity type this week</p>
+      <div class="donut-chart">
+        <div class="donut-wrap">
+          <svg width="160" height="160" viewBox="0 0 160 160" id="donutSvg"></svg>
+          <div class="donut-center">
+            <div class="dc-val">9</div>
+            <div class="dc-lbl">sessions</div>
+          </div>
+        </div>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-row-2">
+    <div class="chart-card">
+      <h3>Calorie Trend</h3>
+      <p>4-week rolling average</p>
+      <div class="line-chart-wrap">
+        <canvas id="lineChart" class="line-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h3>Activity Streak</h3>
+      <p>Last 28 days — stay consistent!</p>
+      <div class="streak-labels">
+        <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+      </div>
+      <div class="streak-grid" id="streakGrid"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Week navigation
+  let weekOffset = 0;
+  function changeWeek(dir) {
+    weekOffset += dir;
+    const base = new Date(2026, 2, 19);
+    base.setDate(base.getDate() + weekOffset * 7);
+    const end = new Date(base); end.setDate(end.getDate() + 6);
+    const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    document.getElementById('weekLabel').textContent = `${fmt(base)} – ${fmt(end)}`;
+  }
+
+  // Bar chart
+  const days = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+  const stepsData = [6200, 8400, 7100, 9200, 8800, 5400, 3240];
+  const calsData = [1600, 2100, 1800, 2300, 2200, 1400, 840];
+
+  const maxSteps = Math.max(...stepsData);
+  const bc = document.getElementById('barChart');
+  stepsData.forEach((s, i) => {
+    const sPct = (s / maxSteps) * 120;
+    const cPct = (calsData[i] / Math.max(...calsData)) * 120;
+    const group = document.createElement('div');
+    group.className = 'bar-group';
+    group.innerHTML = `
+      <div class="bars">
+        <div class="bar" style="height:0;background:var(--lime)" data-target="${sPct}">
+          <div class="bar-tooltip">${s.toLocaleString()} steps</div>
+        </div>
+        <div class="bar" style="height:0;background:var(--cyan)" data-target="${cPct}">
+          <div class="bar-tooltip">${calsData[i].toLocaleString()} kcal</div>
+        </div>
+      </div>
+      <div class="bar-day">${days[i]}</div>`;
+    bc.appendChild(group);
+  });
+
+  setTimeout(() => {
+    document.querySelectorAll('.bar[data-target]').forEach(b => {
+      b.style.height = b.dataset.target + 'px';
+    });
+  }, 300);
+
+  // Donut chart
+  const donutData = [
+    { label: 'Running', pct: 0.33, color: 'var(--lime)', count: 3 },
+    { label: 'Strength', pct: 0.28, color: 'var(--cyan)', count: 2 },
+    { label: 'Walking', pct: 0.22, color: 'var(--orange)', count: 2 },
+    { label: 'Cycling', pct: 0.17, color: 'var(--purple)', count: 2 }
+  ];
+
+  const svg = document.getElementById('donutSvg');
+  const cx = 80, cy = 80, r = 60, sw = 22;
+  const circum = 2 * Math.PI * r;
+  let offset = 0;
+
+  donutData.forEach(d => {
+    const dash = d.pct * circum;
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', cx); circle.setAttribute('cy', cy); circle.setAttribute('r', r);
+    circle.setAttribute('fill', 'none');
+    circle.setAttribute('stroke', d.color);
+    circle.setAttribute('stroke-width', sw);
+    circle.setAttribute('stroke-dasharray', `${dash} ${circum}`);
+    circle.setAttribute('stroke-dashoffset', -offset);
+    circle.style.transition = 'stroke-dashoffset 0.3s';
+    svg.appendChild(circle);
+    offset += dash + 3;
+  });
+
+  const legend = document.getElementById('donutLegend');
+  donutData.forEach(d => {
+    const item = document.createElement('div');
+    item.className = 'dl-item';
+    item.innerHTML = `<div class="dl-left"><div class="dl-dot" style="background:${d.color}"></div>${d.label}</div><div class="dl-val">${d.count} sessions</div>`;
+    legend.appendChild(item);
+  });
+
+  // Line chart (canvas)
+  const canvas = document.getElementById('lineChart');
+  const dpr = window.devicePixelRatio || 1;
+  function drawLine() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = 140 * dpr;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = '140px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const W = rect.width, H = 140;
+    const data = [8200, 8800, 9400, 9100, 9840];
+    const labels = ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'This Wk'];
+    const pad = { t: 10, r: 10, b: 30, l: 10 };
+    const chartW = W - pad.l - pad.r;
+    const chartH = H - pad.t - pad.b;
+    const min = 7000, max = 11000;
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(42,42,62,1)';
+    ctx.lineWidth = 1;
+    [0, 0.25, 0.5, 0.75, 1].forEach(t => {
+      const y = pad.t + chartH * (1 - t);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + chartW, y); ctx.stroke();
+    });
+
+    const pts = data.map((v, i) => ({
+      x: pad.l + (i / (data.length - 1)) * chartW,
+      y: pad.t + chartH * (1 - (v - min) / (max - min))
+    }));
+
+    // Fill gradient
+    const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + chartH);
+    grad.addColorStop(0, 'rgba(200,241,53,0.25)');
+    grad.addColorStop(1, 'rgba(200,241,53,0)');
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pad.t + chartH);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length-1].x, pad.t + chartH);
+    ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+
+    // Line
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.strokeStyle = '#c8f135'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+
+    // Points
+    pts.forEach((p, i) => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = i === pts.length - 1 ? '#c8f135' : '#1a1a26';
+      ctx.strokeStyle = '#c8f135'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+    });
+
+    // Labels
+    ctx.fillStyle = '#6b6b85'; ctx.font = '11px DM Sans'; ctx.textAlign = 'center';
+    pts.forEach((p, i) => ctx.fillText(labels[i], p.x, H - 6));
+  }
+
+  setTimeout(drawLine, 200);
+  window.addEventListener('resize', drawLine);
+
+  // Streak grid
+  const sg = document.getElementById('streakGrid');
+  const pattern = ['done','done','partial','done','done','missed','done','done','done','partial','done','missed','done','done','done','done','done','done','partial','done','missed','done','done','done','done','done','today','missed'];
+  pattern.forEach((type, i) => {
+    const d = document.createElement('div');
+    d.className = `streak-day ${type}`;
+    d.textContent = i + 1;
+    sg.appendChild(d);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitPulse — Today</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a3e;
+    --lime: #c8f135;
+    --cyan: #35f1d4;
+    --orange: #ff6b35;
+    --text: #f0f0f5;
+    --muted: #6b6b85;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,241,53,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,241,53,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--lime);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    display: block;
+    padding: 8px 16px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--text);
+    background: var(--card);
+  }
+
+  .nav-links a.active {
+    color: var(--lime);
+    background: rgba(200,241,53,0.08);
+  }
+
+  .nav-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--lime), var(--cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #000;
+    cursor: pointer;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .hero-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .hero-text h1 {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+
+  .hero-text h1 span {
+    color: var(--lime);
+    display: block;
+  }
+
+  .hero-text p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .date-badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    text-align: right;
+  }
+
+  .date-badge .day {
+    font-family: var(--font-display);
+    font-size: 36px;
+    color: var(--lime);
+    line-height: 1;
+  }
+
+  .date-badge .month {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Ring stats */
+  .rings-section {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+    align-items: start;
+  }
+
+  .ring-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .ring-card h3 {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    align-self: flex-start;
+  }
+
+  .ring-container {
+    position: relative;
+    width: 160px; height: 160px;
+  }
+
+  .ring-container svg {
+    transform: rotate(-90deg);
+  }
+
+  .ring-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .ring-center .value {
+    font-family: var(--font-display);
+    font-size: 42px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .ring-center .unit {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .ring-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .ring-stat {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .ring-stat .label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .ring-stat .val { font-family: var(--font-display); font-size: 22px; }
+  .ring-stat .val.lime { color: var(--lime); }
+  .ring-stat .val.cyan { color: var(--cyan); }
+  .ring-stat .val.orange { color: var(--orange); }
+
+  /* Activity tiles */
+  .tiles-grid {
+    display: grid;
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+
+  .tiles-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+
+  .tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--lime);
+  }
+
+  .tile::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 0 16px 0 80px;
+    opacity: 0.07;
+  }
+
+  .tile.lime::before { background: var(--lime); }
+  .tile.cyan::before { background: var(--cyan); }
+  .tile.orange::before { background: var(--orange); }
+
+  .tile-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .tile-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .tile-value {
+    font-family: var(--font-display);
+    font-size: 38px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .tile.lime .tile-value { color: var(--lime); }
+  .tile.cyan .tile-value { color: var(--cyan); }
+  .tile.orange .tile-value { color: var(--orange); }
+
+  .tile-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .tile-bar {
+    margin-top: 16px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .tile-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .tile.lime .tile-bar-fill { background: var(--lime); }
+  .tile.cyan .tile-bar-fill { background: var(--cyan); }
+  .tile.orange .tile-bar-fill { background: var(--orange); }
+
+  /* Log section */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    margin-top: 40px;
+  }
+
+  .section-header h2 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: var(--lime);
+    color: #000;
+  }
+
+  .btn-primary:hover { background: #d4f54a; transform: scale(1.03); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { color: var(--text); border-color: var(--text); }
+
+  /* Log table */
+  .log-table {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .log-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 80px;
+    padding: 14px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .log-header span {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .log-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 80px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s;
+  }
+
+  .log-row:last-child { border-bottom: none; }
+  .log-row:hover { background: rgba(200,241,53,0.03); }
+
+  .log-row .activity-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+    font-size: 15px;
+  }
+
+  .activity-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .log-row .cell {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .log-row .cell.highlight {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .tag.done { background: rgba(200,241,53,0.12); color: var(--lime); }
+  .tag.active { background: rgba(53,241,212,0.12); color: var(--cyan); }
+
+  /* Quick log modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    width: 100%;
+    max-width: 440px;
+    transform: translateY(16px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal h3 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+    color: var(--lime);
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--lime);
+  }
+
+  .form-group select option { background: var(--surface); }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .modal-actions .btn { flex: 1; justify-content: center; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tile, .ring-card, .log-table {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .tile:nth-child(1) { animation-delay: 0.1s; }
+  .tile:nth-child(2) { animation-delay: 0.15s; }
+  .tile:nth-child(3) { animation-delay: 0.2s; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .rings-section { grid-template-columns: 1fr; }
+    .tiles-row { grid-template-columns: 1fr 1fr; }
+    .log-header, .log-row { grid-template-columns: 2fr 1fr 1fr 60px; }
+    .log-header span:nth-child(4), .log-row .cell:nth-child(4) { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    nav { padding: 12px 16px; }
+    .nav-links { display: none; }
+    main { padding: 24px 16px 60px; }
+    .tiles-row { grid-template-columns: 1fr; }
+    .log-header, .log-row { grid-template-columns: 2fr 1fr 60px; }
+    .log-header span:nth-child(3), .log-row .cell:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">FitPulse</div>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Today</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="profile.html">Profile</a></li>
+    <li><a href="history.html">History</a></li>
+  </ul>
+  <div class="nav-avatar">JD</div>
+</nav>
+
+<main>
+  <div class="hero-row">
+    <div class="hero-text">
+      <h1>Good Morning,<span>Jordan.</span></h1>
+      <p>Here's your activity snapshot for today.</p>
+    </div>
+    <div class="date-badge">
+      <div class="day" id="dayNum">25</div>
+      <div class="month" id="monthYear">March 2026</div>
+    </div>
+  </div>
+
+  <div class="rings-section">
+    <div class="ring-card">
+      <h3>Daily Goal</h3>
+      <div class="ring-container">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="65" fill="none" stroke="var(--border)" stroke-width="14"/>
+          <circle id="ringProgress" cx="80" cy="80" r="65" fill="none" stroke="var(--lime)" stroke-width="14"
+            stroke-linecap="round"
+            stroke-dasharray="408"
+            stroke-dashoffset="408"
+            style="transition: stroke-dashoffset 1.2s ease;"/>
+        </svg>
+        <div class="ring-center">
+          <div class="value" id="ringPct">0%</div>
+          <div class="unit">complete</div>
+        </div>
+      </div>
+      <div class="ring-stats">
+        <div class="ring-stat"><div class="label">Steps</div><div class="val lime" id="stepsVal">0</div></div>
+        <div class="ring-stat"><div class="label">Calories</div><div class="val cyan" id="calVal">0</div></div>
+        <div class="ring-stat"><div class="label">Minutes</div><div class="val orange" id="minVal">0</div></div>
+        <div class="ring-stat"><div class="label">Distance</div><div class="val lime" id="distVal">0km</div></div>
+      </div>
+    </div>
+
+    <div class="tiles-grid">
+      <div class="tiles-row">
+        <div class="tile lime" onclick="openModal('Walk')">
+          <span class="tile-icon">🚶</span>
+          <div class="tile-label">Steps Today</div>
+          <div class="tile-value" id="stepsDisplay">7,240</div>
+          <div class="tile-sub">Goal: 10,000</div>
+          <div class="tile-bar"><div class="tile-bar-fill" style="width:72%"></div></div>
+        </div>
+        <div class="tile cyan" onclick="openModal('Run')">
+          <span class="tile-icon">🏃</span>
+          <div class="tile-label">Active Mins</div>
+          <div class="tile-value" id="minsDisplay">42</div>
+          <div class="tile-sub">Goal: 60 min</div>
+          <div class="tile-bar"><div class="tile-bar-fill" style="width:70%"></div></div>
+        </div>
+        <div class="tile orange" onclick="openModal('Calories')">
+          <span class="tile-icon">🔥</span>
+          <div class="tile-label">Calories</div>
+          <div class="tile-value" id="calsDisplay">1,840</div>
+          <div class="tile-sub">Goal: 2,500</div>
+          <div class="tile-bar"><div class="tile-bar-fill" style="width:74%"></div></div>
+        </div>
+      </div>
+      <div class="tiles-row">
+        <div class="tile lime" onclick="openModal('Cycling')">
+          <span class="tile-icon">🚴</span>
+          <div class="tile-label">Distance</div>
+          <div class="tile-value">5.2km</div>
+          <div class="tile-sub">Today's total</div>
+          <div class="tile-bar"><div class="tile-bar-fill" style="width:52%"></div></div>
+        </div>
+        <div class="tile cyan" onclick="openModal('Strength')">
+          <span class="tile-icon">🏋️</span>
+          <div class="tile-label">Workouts</div>
+          <div class="tile-value">2</div>
+          <div class="tile-sub">Logged today</div>
+          <div class="tile-bar"><div class="tile-bar-fill" style="width:100%"></div></div>
+        </div>
+        <div class="tile orange">
+          <span class="tile-icon">💧</span>
+          <div class="tile-label">Hydration</div>
+          <div class="tile-value">1.8L</div>
+          <div class="tile-sub">Goal: 2.5L</div>
+          <div class="tile-bar"><div class="tile-bar-fill" style="width:72%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h2>Activity Log</h2>
+    <button class="btn btn-primary" onclick="openModal()">+ Log Activity</button>
+  </div>
+
+  <div class="log-table">
+    <div class="log-header">
+      <span>Activity</span>
+      <span>Duration</span>
+      <span>Calories</span>
+      <span>Distance</span>
+      <span>Status</span>
+    </div>
+    <div id="logBody">
+      <div class="log-row">
+        <div class="activity-name"><div class="activity-dot" style="background:var(--lime)"></div>Morning Walk</div>
+        <div class="cell">35 min</div>
+        <div class="cell highlight">280 kcal</div>
+        <div class="cell">3.1 km</div>
+        <div class="cell"><span class="tag done">Done</span></div>
+      </div>
+      <div class="log-row">
+        <div class="activity-name"><div class="activity-dot" style="background:var(--cyan)"></div>Upper Body Workout</div>
+        <div class="cell">45 min</div>
+        <div class="cell highlight">420 kcal</div>
+        <div class="cell">—</div>
+        <div class="cell"><span class="tag done">Done</span></div>
+      </div>
+      <div class="log-row">
+        <div class="activity-name"><div class="activity-dot" style="background:var(--orange)"></div>Lunch Run</div>
+        <div class="cell">22 min</div>
+        <div class="cell highlight">310 kcal</div>
+        <div class="cell">4.0 km</div>
+        <div class="cell"><span class="tag active">Active</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Quick Log Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <h3>Log Activity</h3>
+    <div class="form-group">
+      <label>Activity Type</label>
+      <select id="actType">
+        <option>Walk</option>
+        <option>Run</option>
+        <option>Cycling</option>
+        <option>Strength</option>
+        <option>Yoga</option>
+        <option>Swimming</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Duration (minutes)</label>
+      <input type="number" id="actDuration" placeholder="30" min="1">
+    </div>
+    <div class="form-group">
+      <label>Calories Burned</label>
+      <input type="number" id="actCals" placeholder="200" min="0">
+    </div>
+    <div class="form-group">
+      <label>Distance (km) — optional</label>
+      <input type="number" id="actDist" placeholder="0" min="0" step="0.1">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="logActivity()">Save Activity</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Set today's date
+  const now = new Date();
+  document.getElementById('dayNum').textContent = now.getDate();
+  document.getElementById('monthYear').textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  // Animate ring on load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const pct = 0.74;
+      const circumference = 408;
+      document.getElementById('ringProgress').style.strokeDashoffset = circumference * (1 - pct);
+      document.getElementById('ringPct').textContent = Math.round(pct * 100) + '%';
+    }, 300);
+
+    animateNum('stepsVal', 7240);
+    animateNum('calVal', 1840);
+    animateNum('minVal', 42);
+    document.getElementById('distVal').textContent = '5.2km';
+  });
+
+  function animateNum(id, target) {
+    let start = 0;
+    const duration = 1200;
+    const step = (timestamp) => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      const val = Math.round(progress * target);
+      document.getElementById(id).textContent = val.toLocaleString();
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function openModal(type) {
+    if (type) document.getElementById('actType').value = type;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('modalOverlay')) {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+  }
+
+  function logActivity() {
+    const type = document.getElementById('actType').value;
+    const dur = document.getElementById('actDuration').value || '—';
+    const cals = document.getElementById('actCals').value || '—';
+    const dist = document.getElementById('actDist').value;
+
+    const colors = { Walk:'var(--lime)', Run:'var(--lime)', Cycling:'var(--cyan)', Strength:'var(--cyan)', Yoga:'var(--orange)', Swimming:'var(--orange)', Other:'var(--muted)' };
+    const icons = { Walk:'🚶', Run:'🏃', Cycling:'🚴', Strength:'🏋️', Yoga:'🧘', Swimming:'🏊', Other:'⚡' };
+    const col = colors[type] || 'var(--muted)';
+
+    const row = document.createElement('div');
+    row.className = 'log-row';
+    row.innerHTML = `
+      <div class="activity-name"><div class="activity-dot" style="background:${col}"></div>${icons[type] || '⚡'} ${type}</div>
+      <div class="cell">${dur} min</div>
+      <div class="cell highlight">${cals} kcal</div>
+      <div class="cell">${dist ? dist + ' km' : '—'}</div>
+      <div class="cell"><span class="tag done">Done</span></div>`;
+    document.getElementById('logBody').prepend(row);
+
+    closeModal();
+    document.getElementById('actDuration').value = '';
+    document.getElementById('actCals').value = '';
+    document.getElementById('actDist').value = '';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitPulse — Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f; --surface: #12121a; --card: #1a1a26; --border: #2a2a3e;
+    --lime: #c8f135; --cyan: #35f1d4; --orange: #ff6b35; --purple: #a855f7;
+    --text: #f0f0f5; --muted: #6b6b85;
+    --font-display: 'Bebas Neue', sans-serif; --font-body: 'DM Sans', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(200,241,53,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(200,241,53,0.03) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+
+  nav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; background: rgba(10,10,15,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+  .logo { font-family: var(--font-display); font-size: 28px; letter-spacing: 2px; color: var(--lime); }
+  .nav-links { display: flex; gap: 8px; list-style: none; }
+  .nav-links a { display: block; padding: 8px 16px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 8px; transition: all 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--card); }
+  .nav-links a.active { color: var(--lime); background: rgba(200,241,53,0.08); }
+  .nav-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--lime), var(--cyan)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #000; cursor: pointer; }
+
+  main { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* Profile hero */
+  .profile-hero {
+    display: flex; gap: 32px; align-items: flex-start; margin-bottom: 48px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+    padding: 36px; position: relative; overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  .profile-hero::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 240px; height: 240px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,241,53,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .avatar-large {
+    width: 100px; height: 100px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--lime), var(--cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 40px; color: #000; letter-spacing: 2px;
+    position: relative;
+  }
+  .avatar-edit {
+    position: absolute; bottom: 2px; right: 2px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--surface); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; cursor: pointer; transition: background 0.2s;
+  }
+  .avatar-edit:hover { background: var(--lime); }
+
+  .profile-info { flex: 1; }
+  .profile-info h1 { font-family: var(--font-display); font-size: 48px; letter-spacing: 2px; line-height: 1; }
+  .profile-info .handle { color: var(--lime); font-size: 14px; letter-spacing: 2px; margin: 6px 0 16px; }
+  .profile-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+  .badge.level { background: rgba(200,241,53,0.12); color: var(--lime); border: 1px solid rgba(200,241,53,0.2); }
+  .badge.streak { background: rgba(255,107,53,0.12); color: var(--orange); border: 1px solid rgba(255,107,53,0.2); }
+  .badge.member { background: rgba(168,85,247,0.12); color: var(--purple); border: 1px solid rgba(168,85,247,0.2); }
+
+  .profile-stats { display: flex; gap: 24px; margin-top: 20px; flex-wrap: wrap; }
+  .pstat { text-align: center; }
+  .pstat .pval { font-family: var(--font-display); font-size: 28px; color: var(--text); }
+  .pstat .plbl { font-size: 11px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+
+  /* Two column layout */
+  .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+  .section-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px; animation: fadeUp 0.5s ease both;
+  }
+  .section-card:nth-child(1) { animation-delay: 0.1s; }
+  .section-card:nth-child(2) { animation-delay: 0.15s; }
+  .section-card:nth-child(3) { animation-delay: 0.2s; }
+  .section-card:nth-child(4) { animation-delay: 0.25s; }
+  .section-card.full { grid-column: 1 / -1; }
+
+  .section-card h3 { font-family: var(--font-display); font-size: 22px; letter-spacing: 1.5px; margin-bottom: 4px; }
+  .section-card .section-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+  /* Form fields */
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 12px 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-family: var(--font-body); font-size: 15px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--lime); }
+  .form-group select option { background: var(--surface); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Goal sliders */
+  .goal-item { margin-bottom: 24px; }
+  .goal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .goal-label { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .goal-icon { font-size: 18px; }
+  .goal-value { font-family: var(--font-display); font-size: 22px; }
+  .goal-value.lime { color: var(--lime); }
+  .goal-value.cyan { color: var(--cyan); }
+  .goal-value.orange { color: var(--orange); }
+  .goal-value.purple { color: var(--purple); }
+
+  input[type="range"] {
+    -webkit-appearance: none; width: 100%; height: 6px;
+    background: var(--border); border-radius: 3px; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--lime); cursor: pointer; border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--lime);
+    transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type="range"].cyan-range::-webkit-slider-thumb { background: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
+  input[type="range"].orange-range::-webkit-slider-thumb { background: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+  input[type="range"].purple-range::-webkit-slider-thumb { background: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
+
+  .goal-progress { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+  /* Achievements */
+  .achievements-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .achievement {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; text-align: center; transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .achievement:hover { transform: translateY(-2px); border-color: var(--lime); }
+  .achievement.locked { opacity: 0.4; }
+  .achievement .ach-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+  .achievement .ach-name { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .achievement .ach-desc { font-size: 10px; color: var(--muted); }
+
+  /* Notifications */
+  .toggle-list { display: flex; flex-direction: column; gap: 16px; }
+  .toggle-item { display: flex; align-items: center; justify-content: space-between; }
+  .toggle-label { font-size: 14px; font-weight: 500; }
+  .toggle-sub { font-size: 12px; color: var(--muted); }
+
+  .toggle {
+    position: relative; width: 48px; height: 26px; flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute; inset: 0; background: var(--border); border-radius: 13px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .toggle-track::before {
+    content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--muted); top: 3px; left: 3px; transition: transform 0.2s, background 0.2s;
+  }
+  .toggle input:checked + .toggle-track { background: rgba(200,241,53,0.2); }
+  .toggle input:checked + .toggle-track::before { transform: translateX(22px); background: var(--lime); }
+
+  /* Save button */
+  .save-row { display: flex; gap: 12px; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 24px; border-radius: 10px; font-family: var(--font-body); font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; letter-spacing: 0.5px; }
+  .btn-primary { background: var(--lime); color: #000; }
+  .btn-primary:hover { background: #d4f54a; transform: scale(1.02); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text); }
+
+  .toast {
+    position: fixed; bottom: 32px; right: 32px; z-index: 300;
+    background: var(--lime); color: #000; font-weight: 700; font-size: 14px;
+    padding: 14px 24px; border-radius: 12px; transform: translateY(80px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateY(0); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 900px) {
+    .profile-grid { grid-template-columns: 1fr; }
+    .achievements-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 640px) {
+    nav { padding: 12px 16px; }
+    .nav-links { display: none; }
+    main { padding: 24px 16px 60px; }
+    .profile-hero { flex-direction: column; }
+    .achievements-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">FitPulse</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Today</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="profile.html" class="active">Profile</a></li>
+    <li><a href="history.html">History</a></li>
+  </ul>
+  <div class="nav-avatar">JD</div>
+</nav>
+
+<main>
+  <div class="profile-hero">
+    <div class="avatar-large">
+      JD
+      <div class="avatar-edit" title="Change photo">✏️</div>
+    </div>
+    <div class="profile-info">
+      <h1 id="displayName">Jordan Davis</h1>
+      <div class="handle">@jordan.davis</div>
+      <div class="profile-badges">
+        <div class="badge level">🏅 Level 12 Athlete</div>
+        <div class="badge streak">🔥 18-Day Streak</div>
+        <div class="badge member">⭐ Pro Member</div>
+      </div>
+      <div class="profile-stats">
+        <div class="pstat"><div class="pval">248</div><div class="plbl">Workouts</div></div>
+        <div class="pstat"><div class="pval">42d</div><div class="plbl">Active Days</div></div>
+        <div class="pstat"><div class="pval">312km</div><div class="plbl">Distance</div></div>
+        <div class="pstat"><div class="pval">84,200</div><div class="plbl">Cal Burned</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+    <!-- Personal Info -->
+    <div class="section-card">
+      <h3>Personal Info</h3>
+      <div class="section-sub">Update your basic details</div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="nameInput" value="Jordan Davis">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" value="28" min="13" max="99">
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Non-binary</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Height (cm)</label>
+          <input type="number" value="178" min="100" max="250">
+        </div>
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="number" value="74" min="30" max="300">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Fitness Level</label>
+        <select>
+          <option>Beginner</option>
+          <option selected>Intermediate</option>
+          <option>Advanced</option>
+          <option>Athlete</option>
+        </select>
+      </div>
+      <div class="save-row">
+        <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+        <button class="btn btn-ghost">Discard</button>
+      </div>
+    </div>
+
+    <!-- Goals -->
+    <div class="section-card">
+      <h3>Daily Goals</h3>
+      <div class="section-sub">Drag to set your daily targets</div>
+
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-label"><span class="goal-icon">🚶</span> Daily Steps</div>
+          <div class="goal-value lime" id="stepsGoalVal">10,000</div>
+        </div>
+        <input type="range" min="2000" max="20000" step="500" value="10000"
+          oninput="updateGoal('stepsGoalVal', this.value, '', 1)">
+        <div class="goal-progress"><span>2,000</span><span>20,000</span></div>
+      </div>
+
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-label"><span class="goal-icon">🔥</span> Calories</div>
+          <div class="goal-value cyan" id="calsGoalVal">2,500 kcal</div>
+        </div>
+        <input type="range" class="cyan-range" min="1200" max="5000" step="100" value="2500"
+          oninput="updateGoal('calsGoalVal', this.value, ' kcal', 1)">
+        <div class="goal-progress"><span>1,200</span><span>5,000</span></div>
+      </div>
+
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-label"><span class="goal-icon">⏱️</span> Active Minutes</div>
+          <div class="goal-value orange" id="minsGoalVal">60 min</div>
+        </div>
+        <input type="range" class="orange-range" min="15" max="180" step="5" value="60"
+          oninput="updateGoal('minsGoalVal', this.value, ' min', 0)">
+        <div class="goal-progress"><span>15 min</span><span>3 hrs</span></div>
+      </div>
+
+      <div class="goal-item">
+        <div class="goal-header">
+          <div class="goal-label"><span class="goal-icon">📏</span> Distance</div>
+          <div class="goal-value purple" id="distGoalVal">10 km</div>
+        </div>
+        <input type="range" class="purple-range" min="1" max="50" step="1" value="10"
+          oninput="updateGoal('distGoalVal', this.value, ' km', 0)">
+        <div class="goal-progress"><span>1 km</span><span>50 km</span></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveProfile()" style="width:100%;justify-content:center;margin-top:8px">Save Goals</button>
+    </div>
+
+    <!-- Achievements -->
+    <div class="section-card full">
+      <h3>Achievements</h3>
+      <div class="section-sub">Your earned badges and milestones</div>
+      <div class="achievements-grid">
+        <div class="achievement">
+          <span class="ach-icon">🏃</span>
+          <div class="ach-name">First Mile</div>
+          <div class="ach-desc">Completed your first km run</div>
+        </div>
+        <div class="achievement">
+          <span class="ach-icon">🔥</span>
+          <div class="ach-name">7-Day Streak</div>
+          <div class="ach-desc">Active for 7 days straight</div>
+        </div>
+        <div class="achievement">
+          <span class="ach-icon">💯</span>
+          <div class="ach-name">Century Club</div>
+          <div class="ach-desc">Logged 100 workouts</div>
+        </div>
+        <div class="achievement">
+          <span class="ach-icon">🌅</span>
+          <div class="ach-name">Early Bird</div>
+          <div class="ach-desc">Worked out before 7am × 10</div>
+        </div>
+        <div class="achievement locked">
+          <span class="ach-icon">🏔️</span>
+          <div class="ach-name">Marathon</div>
+          <div class="ach-desc">Log 42km in one session</div>
+        </div>
+        <div class="achievement locked">
+          <span class="ach-icon">⚡</span>
+          <div class="ach-name">Speed Demon</div>
+          <div class="ach-desc">Sub 5min/km pace</div>
+        </div>
+        <div class="achievement locked">
+          <span class="ach-icon">🧲</span>
+          <div class="ach-name">30-Day Streak</div>
+          <div class="ach-desc">30 days consecutive activity</div>
+        </div>
+        <div class="achievement locked">
+          <span class="ach-icon">👑</span>
+          <div class="ach-name">Fitness King</div>
+          <div class="ach-desc">Reach Level 20</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="section-card">
+      <h3>Notifications</h3>
+      <div class="section-sub">Control your reminders and alerts</div>
+      <div class="toggle-list">
+        <div class="toggle-item">
+          <div><div class="toggle-label">Daily Reminders</div><div class="toggle-sub">Morning nudge to log activity</div></div>
+          <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label>
+        </div>
+        <div class="toggle-item">
+          <div><div class="toggle-label">Goal Alerts</div><div class="toggle-sub">When you hit a daily target</div></div>
+          <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label>
+        </div>
+        <div class="toggle-item">
+          <div><div class="toggle-label">Weekly Summary</div><div class="toggle-sub">Email digest every Monday</div></div>
+          <label class="toggle"><input type="checkbox"><div class="toggle-track"></div></label>
+        </div>
+        <div class="toggle-item">
+          <div><div class="toggle-label">Streak Warnings</div><div class="toggle-sub">Alert before streak breaks</div></div>
+          <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label>
+        </div>
+        <div class="toggle-item">
+          <div><div class="toggle-label">Achievement Unlocks</div><div class="toggle-sub">Celebrate new badges</div></div>
+          <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preferences -->
+    <div class="section-card">
+      <h3>Preferences</h3>
+      <div class="section-sub">Customize your experience</div>
+      <div class="form-group">
+        <label>Units System</label>
+        <select>
+          <option selected>Metric (km, kg)</option>
+          <option>Imperial (miles, lbs)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Primary Sport</label>
+        <select>
+          <option>Running</option>
+          <option>Cycling</option>
+          <option selected>Mixed / Cross-training</option>
+          <option>Swimming</option>
+          <option>Strength Training</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fitness Goal</label>
+        <select>
+          <option>Lose Weight</option>
+          <option selected>Build Endurance</option>
+          <option>Gain Muscle</option>
+          <option>Improve Flexibility</option>
+          <option>Stay Active</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Week Starts On</label>
+        <select>
+          <option selected>Monday</option>
+          <option>Sunday</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="saveProfile()" style="width:100%;justify-content:center;margin-top:8px">Save Preferences</button>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast">✓ Changes saved successfully!</div>
+
+<script>
+  function updateGoal(id, val, suffix, comma) {
+    const v = parseInt(val);
+    document.getElementById(id).textContent = (comma ? v.toLocaleString() : v) + suffix;
+  }
+
+  function saveProfile() {
+    const name = document.getElementById('nameInput').value;
+    if (name) document.getElementById('displayName').textContent = name;
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>

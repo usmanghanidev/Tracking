@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitPulse — History</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f; --surface: #12121a; --card: #1a1a26; --border: #2a2a3e;
+    --lime: #c8f135; --cyan: #35f1d4; --orange: #ff6b35; --purple: #a855f7;
+    --text: #f0f0f5; --muted: #6b6b85;
+    --font-display: 'Bebas Neue', sans-serif; --font-body: 'DM Sans', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(200,241,53,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(200,241,53,0.03) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+
+  nav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; background: rgba(10,10,15,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+  .logo { font-family: var(--font-display); font-size: 28px; letter-spacing: 2px; color: var(--lime); }
+  .nav-links { display: flex; gap: 8px; list-style: none; }
+  .nav-links a { display: block; padding: 8px 16px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 8px; transition: all 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--card); }
+  .nav-links a.active { color: var(--lime); background: rgba(200,241,53,0.08); }
+  .nav-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--lime), var(--cyan)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #000; cursor: pointer; }
+
+  main { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .page-header { margin-bottom: 36px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+  .page-header h1 { font-family: var(--font-display); font-size: clamp(40px, 5vw, 64px); letter-spacing: 2px; }
+  .page-header h1 span { color: var(--lime); }
+  .page-header p { color: var(--muted); font-size: 15px; margin-top: 6px; }
+
+  /* Summary strip */
+  .summary-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 32px;
+    animation: fadeUp 0.4s ease both;
+  }
+  .strip-stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 20px;
+  }
+  .strip-stat .ss-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .strip-stat .ss-value { font-family: var(--font-display); font-size: 26px; }
+  .strip-stat .ss-value.lime { color: var(--lime); }
+  .strip-stat .ss-value.cyan { color: var(--cyan); }
+  .strip-stat .ss-value.orange { color: var(--orange); }
+  .strip-stat .ss-value.purple { color: var(--purple); }
+
+  /* Controls */
+  .controls {
+    display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center;
+    animation: fadeUp 0.4s ease 0.1s both;
+  }
+
+  .search-box {
+    position: relative; flex: 1; min-width: 200px;
+  }
+  .search-box input {
+    width: 100%; padding: 11px 16px 11px 40px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: var(--font-body); font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--lime); }
+  .search-box .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; pointer-events: none; }
+
+  .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border); background: var(--card);
+    color: var(--muted); transition: all 0.2s; white-space: nowrap;
+  }
+  .pill:hover { color: var(--text); border-color: var(--text); }
+  .pill.active { background: rgba(200,241,53,0.12); color: var(--lime); border-color: rgba(200,241,53,0.3); }
+
+  .sort-select {
+    padding: 10px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--muted); font-family: var(--font-body); font-size: 13px;
+    outline: none; cursor: pointer;
+  }
+  .sort-select option { background: var(--surface); }
+
+  /* Month groups */
+  .month-group { margin-bottom: 36px; animation: fadeUp 0.5s ease both; }
+  .month-group:nth-child(1) { animation-delay: 0.15s; }
+  .month-group:nth-child(2) { animation-delay: 0.2s; }
+  .month-group:nth-child(3) { animation-delay: 0.25s; }
+
+  .month-header {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 12px;
+  }
+  .month-title { font-family: var(--font-display); font-size: 24px; letter-spacing: 2px; color: var(--muted); }
+  .month-line { flex: 1; height: 1px; background: var(--border); }
+  .month-count { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+  /* Activity cards */
+  .activity-cards { display: flex; flex-direction: column; gap: 10px; }
+
+  .activity-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px 24px; display: grid; grid-template-columns: 52px 1fr auto;
+    align-items: center; gap: 20px;
+    transition: border-color 0.2s, transform 0.15s; cursor: pointer;
+  }
+  .activity-card:hover { border-color: var(--lime); transform: translateX(4px); }
+
+  .ac-icon-wrap {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .ac-main { display: flex; flex-direction: column; gap: 4px; }
+  .ac-name { font-size: 16px; font-weight: 600; }
+  .ac-date { font-size: 12px; color: var(--muted); }
+  .ac-tags { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+
+  .mini-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+
+  .ac-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .ac-primary { font-family: var(--font-display); font-size: 26px; line-height: 1; }
+  .ac-secondary { font-size: 12px; color: var(--muted); text-align: right; }
+
+  .ac-expand { display: none; grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid var(--border); margin-top: 12px; }
+  .activity-card.expanded .ac-expand { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .expand-stat { background: var(--surface); border-radius: 10px; padding: 12px; }
+  .expand-stat .es-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .expand-stat .es-val { font-family: var(--font-display); font-size: 22px; }
+
+  /* No results */
+  .no-results { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .no-results .nr-icon { font-size: 48px; margin-bottom: 16px; }
+  .no-results h3 { font-family: var(--font-display); font-size: 28px; margin-bottom: 8px; }
+
+  /* Export button */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 10px; font-family: var(--font-body); font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; letter-spacing: 0.5px; text-decoration: none; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 800px) {
+    .summary-strip { grid-template-columns: repeat(3, 1fr); }
+    .activity-card { grid-template-columns: 44px 1fr auto; gap: 12px; }
+  }
+  @media (max-width: 600px) {
+    nav { padding: 12px 16px; }
+    .nav-links { display: none; }
+    main { padding: 24px 16px 60px; }
+    .summary-strip { grid-template-columns: repeat(2, 1fr); }
+    .activity-card { grid-template-columns: 40px 1fr; }
+    .ac-stats { display: none; }
+    .activity-card.expanded .ac-expand { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">FitPulse</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Today</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="profile.html">Profile</a></li>
+    <li><a href="history.html" class="active">History</a></li>
+  </ul>
+  <div class="nav-avatar">JD</div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <div>
+      <h1>Activity <span>History</span></h1>
+      <p>Browse and review all your past workouts.</p>
+    </div>
+    <button class="btn btn-ghost" onclick="exportData()">⬇ Export CSV</button>
+  </div>
+
+  <div class="summary-strip">
+    <div class="strip-stat"><div class="ss-label">All Time Sessions</div><div class="ss-value lime">248</div></div>
+    <div class="strip-stat"><div class="ss-label">Total Distance</div><div class="ss-value cyan">312 km</div></div>
+    <div class="strip-stat"><div class="ss-label">Cal Burned</div><div class="ss-value orange">84,200</div></div>
+    <div class="strip-stat"><div class="ss-label">Total Hours</div><div class="ss-value purple">198 h</div></div>
+    <div class="strip-stat"><div class="ss-label">Longest Streak</div><div class="ss-value lime">24 days</div></div>
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search activities…" oninput="filterActivities()">
+    </div>
+    <div class="filter-pills">
+      <div class="pill active" onclick="setFilter('all', this)">All</div>
+      <div class="pill" onclick="setFilter('Run', this)">🏃 Running</div>
+      <div class="pill" onclick="setFilter('Walk', this)">🚶 Walking</div>
+      <div class="pill" onclick="setFilter('Cycling', this)">🚴 Cycling</div>
+      <div class="pill" onclick="setFilter('Strength', this)">🏋️ Strength</div>
+      <div class="pill" onclick="setFilter('Yoga', this)">🧘 Yoga</div>
+    </div>
+    <select class="sort-select" id="sortSelect" onchange="renderActivities()">
+      <option value="date-desc">Newest First</option>
+      <option value="date-asc">Oldest First</option>
+      <option value="cals-desc">Highest Calories</option>
+      <option value="duration-desc">Longest Duration</option>
+    </select>
+  </div>
+
+  <div id="historyContainer"></div>
+</main>
+
+<script>
+  const activities = [
+    { id:1, name:'Morning Walk', type:'Walk', date:'2026-03-25', duration:35, cals:280, dist:3.1, pace:'11:17/km', hr:98, steps:4200, icon:'🚶', color:'var(--lime)' },
+    { id:2, name:'Upper Body Workout', type:'Strength', date:'2026-03-25', duration:45, cals:420, dist:0, reps:128, sets:16, hr:132, icon:'🏋️', color:'var(--cyan)' },
+    { id:3, name:'Evening Run', type:'Run', date:'2026-03-24', duration:32, cals:380, dist:5.4, pace:'5:55/km', hr:158, steps:6800, icon:'🏃', color:'var(--lime)' },
+    { id:4, name:'Yoga Flow', type:'Yoga', date:'2026-03-24', duration:50, cals:180, dist:0, hr:85, icon:'🧘', color:'var(--purple)' },
+    { id:5, name:'Park Cycle', type:'Cycling', date:'2026-03-23', duration:68, cals:540, dist:22.3, pace:'19.7km/h', hr:141, icon:'🚴', color:'var(--orange)' },
+    { id:6, name:'Lunch Run', type:'Run', date:'2026-03-22', duration:28, cals:320, dist:4.8, pace:'5:50/km', hr:162, steps:5900, icon:'🏃', color:'var(--lime)' },
+    { id:7, name:'Full Body Strength', type:'Strength', date:'2026-03-21', duration:55, cals:480, dist:0, reps:156, sets:20, hr:136, icon:'🏋️', color:'var(--cyan)' },
+    { id:8, name:'Morning Walk', type:'Walk', date:'2026-03-20', duration:40, cals:300, dist:3.8, pace:'10:32/km', hr:94, steps:4900, icon:'🚶', color:'var(--lime)' },
+    { id:9, name:'Trail Run', type:'Run', date:'2026-03-19', duration:55, cals:620, dist:9.2, pace:'5:59/km', hr:168, steps:11200, icon:'🏃', color:'var(--lime)' },
+    { id:10, name:'Long Ride', type:'Cycling', date:'2026-03-15', duration:110, cals:840, dist:38.6, pace:'21.1km/h', hr:145, icon:'🚴', color:'var(--orange)' },
+    { id:11, name:'Stretching & Yoga', type:'Yoga', date:'2026-03-14', duration:35, cals:120, dist:0, hr:72, icon:'🧘', color:'var(--purple)' },
+    { id:12, name:'5K Race', type:'Run', date:'2026-03-10', duration:24, cals:380, dist:5.0, pace:'4:48/km', hr:178, steps:5800, icon:'🏃', color:'var(--lime)' },
+    { id:13, name:'Weekend Walk', type:'Walk', date:'2026-02-28', duration:60, cals:410, dist:5.6, pace:'10:42/km', hr:96, steps:7200, icon:'🚶', color:'var(--lime)' },
+    { id:14, name:'Back & Biceps', type:'Strength', date:'2026-02-26', duration:48, cals:400, dist:0, reps:110, sets:14, hr:128, icon:'🏋️', color:'var(--cyan)' },
+    { id:15, name:'City Cycle', type:'Cycling', date:'2026-02-24', duration:45, cals:360, dist:15.2, pace:'20.3km/h', hr:138, icon:'🚴', color:'var(--orange)' },
+    { id:16, name:'Recovery Run', type:'Run', date:'2026-02-22', duration:22, cals:240, dist:3.5, pace:'6:17/km', hr:142, steps:4300, icon:'🏃', color:'var(--lime)' },
+    { id:17, name:'Morning Yoga', type:'Yoga', date:'2026-02-20', duration:40, cals:150, dist:0, hr:78, icon:'🧘', color:'var(--purple)' },
+    { id:18, name:'Hill Run', type:'Run', date:'2026-02-18', duration:42, cals:520, dist:6.1, pace:'6:53/km', hr:172, steps:7600, icon:'🏃', color:'var(--lime)' },
+  ];
+
+  let currentFilter = 'all';
+
+  function setFilter(type, el) {
+    currentFilter = type;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderActivities();
+  }
+
+  function filterActivities() { renderActivities(); }
+
+  function getSorted(list) {
+    const sort = document.getElementById('sortSelect').value;
+    return [...list].sort((a, b) => {
+      if (sort === 'date-desc') return new Date(b.date) - new Date(a.date);
+      if (sort === 'date-asc') return new Date(a.date) - new Date(b.date);
+      if (sort === 'cals-desc') return b.cals - a.cals;
+      if (sort === 'duration-desc') return b.duration - a.duration;
+      return 0;
+    });
+  }
+
+  function renderActivities() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    let filtered = activities.filter(a => {
+      const matchType = currentFilter === 'all' || a.type === currentFilter;
+      const matchSearch = a.name.toLowerCase().includes(query) || a.type.toLowerCase().includes(query);
+      return matchType && matchSearch;
+    });
+
+    const sorted = getSorted(filtered);
+    const container = document.getElementById('historyContainer');
+
+    if (!sorted.length) {
+      container.innerHTML = `<div class="no-results"><div class="nr-icon">🔍</div><h3>No Activities Found</h3><p>Try adjusting your search or filter.</p></div>`;
+      return;
+    }
+
+    // Group by month
+    const groups = {};
+    sorted.forEach(a => {
+      const d = new Date(a.date);
+      const key = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(a);
+    });
+
+    container.innerHTML = '';
+    Object.entries(groups).forEach(([month, acts]) => {
+      const grp = document.createElement('div');
+      grp.className = 'month-group';
+      grp.innerHTML = `
+        <div class="month-header">
+          <div class="month-title">${month}</div>
+          <div class="month-line"></div>
+          <div class="month-count">${acts.length} session${acts.length !== 1 ? 's' : ''}</div>
+        </div>
+        <div class="activity-cards" id="cards-${month.replace(/\s/g,'_')}"></div>`;
+      container.appendChild(grp);
+
+      const cardContainer = grp.querySelector('.activity-cards');
+      acts.forEach(a => {
+        const d = new Date(a.date);
+        const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const primaryVal = a.dist > 0 ? a.dist + ' km' : a.duration + ' min';
+        const extraStats = buildExpandStats(a);
+        const tags = [];
+        if (a.dist > 0) tags.push(`📏 ${a.dist}km`);
+        if (a.pace) tags.push(`⚡ ${a.pace}`);
+        if (a.hr) tags.push(`❤️ ${a.hr}bpm`);
+
+        const card = document.createElement('div');
+        card.className = 'activity-card';
+        card.innerHTML = `
+          <div class="ac-icon-wrap" style="background:${a.color}1a;border:1px solid ${a.color}33">${a.icon}</div>
+          <div class="ac-main">
+            <div class="ac-name">${a.name}</div>
+            <div class="ac-date">${dateStr} · ${a.duration} min</div>
+            <div class="ac-tags">${tags.map(t=>`<div class="mini-tag">${t}</div>`).join('')}</div>
+          </div>
+          <div class="ac-stats">
+            <div class="ac-primary" style="color:${a.color}">${primaryVal}</div>
+            <div class="ac-secondary">${a.cals} kcal</div>
+          </div>
+          <div class="ac-expand">${extraStats}</div>`;
+        card.addEventListener('click', () => card.classList.toggle('expanded'));
+        cardContainer.appendChild(card);
+      });
+    });
+  }
+
+  function buildExpandStats(a) {
+    const stats = [
+      { label: 'Duration', val: a.duration + ' min' },
+      { label: 'Calories', val: a.cals + ' kcal' },
+    ];
+    if (a.dist > 0) stats.push({ label: 'Distance', val: a.dist + ' km' });
+    if (a.pace) stats.push({ label: 'Pace / Speed', val: a.pace });
+    if (a.hr) stats.push({ label: 'Avg Heart Rate', val: a.hr + ' bpm' });
+    if (a.steps) stats.push({ label: 'Steps', val: a.steps.toLocaleString() });
+    if (a.reps) stats.push({ label: 'Total Reps', val: a.reps });
+    if (a.sets) stats.push({ label: 'Total Sets', val: a.sets });
+    return stats.map(s => `<div class="expand-stat"><div class="es-label">${s.label}</div><div class="es-val">${s.val}</div></div>`).join('');
+  }
+
+  function exportData() {
+    const rows = [['Date','Activity','Type','Duration (min)','Calories','Distance (km)']];
+    activities.forEach(a => rows.push([a.date, a.name, a.type, a.duration, a.cals, a.dist || '']));
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'fitpulse_history.csv'; link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  renderActivities();
+</script>
+</body>
+</html>
